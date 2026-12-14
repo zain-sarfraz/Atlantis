@@ -75,7 +75,7 @@ async function main() {
       for (const day of eachDayInclusive(p.start.slice(0, 10), p.end.slice(0, 10))) {
         if (day < startIso || day > endIso) continue
         const prev = lodgify.get(day)
-        if (prev === 'booking' || prev === 'booked') continue
+        if (prev === 'booked') continue
         if (reason === 'booked' || !prev) lodgify.set(day, reason)
         else if (reason === 'closed') lodgify.set(day, 'closed')
       }

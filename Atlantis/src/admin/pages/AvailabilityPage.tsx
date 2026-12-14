@@ -87,7 +87,7 @@ export default function AvailabilityPage() {
       const row = availMap.get(toISO(d))
       const a = row?.available ?? 1
       if (a > 0) open += 1
-      else if (row?.reason === 'booked' || row?.guestName) booked += 1
+      else if (row?.reason === 'booked' || Boolean(row?.guestName?.trim())) booked += 1
       else closed += 1
     }
     return { open, booked, closed, blocked: booked + closed }
@@ -295,7 +295,14 @@ export default function AvailabilityPage() {
                       const dateStr = toISO(d)
                       const row = availMap.get(dateStr)
                       const avail = row?.available ?? 1
-                      const reason = row?.reason ?? (avail === 0 ? 'closed' : 'open')
+                      // Prefer API reason; if missing/stale, guest name means Booked (shows name).
+                      const reason =
+                        row?.reason ??
+                        (row?.guestName?.trim()
+                          ? 'booked'
+                          : avail === 0
+                            ? 'closed'
+                            : 'open')
                       const selected = inRange(dateStr)
                       const color =
                         reason === 'booked'
@@ -305,7 +312,7 @@ export default function AvailabilityPage() {
                             : 'bg-green-100 text-green-700'
                       const label =
                         reason === 'booked'
-                          ? row?.guestName?.split(' ')[0] || 'Booked'
+                          ? row?.guestName?.trim()?.split(/\s+/)[0] || 'Booked'
                           : reason === 'closed'
                             ? 'Closed'
                             : 'Open'

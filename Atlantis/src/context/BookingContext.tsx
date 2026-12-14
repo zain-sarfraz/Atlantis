@@ -21,7 +21,7 @@ import type {
   SubRoom,
   ViewType,
 } from '../types'
-import { computeBreakdown, nightsBetween, setCurrencyRates, toISODate } from '../utils/pricing'
+import { computeBreakdown, nightsBetween, setCurrencyRates, startOfDay, toISODate } from '../utils/pricing'
 import { hotelApi, type ApiRoomCategory } from '../api/client'
 
 interface PendingBooking {
@@ -83,10 +83,9 @@ type Action =
   | { type: 'SET_CART_ERROR'; error: string }
   | { type: 'SET_HOTEL_ALERTS'; alerts: Array<{ id: string; title: string; message: string }> }
 
-const today = new Date(2026, 7, 1) // Aug 1, 2026
-/** First open Limiria night from Lodgify availability */
-const defaultCheckIn = new Date(2026, 7, 18) // Aug 18
-const defaultCheckOut = new Date(2026, 7, 20) // Aug 20
+const today = startOfDay(new Date())
+const defaultCheckIn = today
+const defaultCheckOut = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
 
 function mapCategories(apiCats: ApiRoomCategory[]): RoomCategory[] {
   return apiCats
@@ -369,11 +368,11 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         type: 'SET_HOTEL_ALERTS',
         alerts: alerts.map((a) => ({ id: a.id, title: a.title, message: a.message })),
       }))
-      .catch(() => {/* keep empty */})
+      .catch(() => {/* keep empty */ })
 
     hotelApi.getCurrency()
       .then((res) => setCurrencyRates(res.rates))
-      .catch(() => {/* keep defaults */})
+      .catch(() => {/* keep defaults */ })
   }, [])
 
   useEffect(() => {

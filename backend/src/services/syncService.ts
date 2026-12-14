@@ -24,6 +24,12 @@ export type SyncResult = {
   roomsProcessed: number
   datesUpdated: number
   bookingsSynced: number
+  /** Nights written as Lodgify "Closed by you" */
+  closedDays?: number
+  /** Nights written as guest bookings */
+  bookingDays?: number
+  /** Nights written as open/available */
+  openDays?: number
   errors: string[]
 }
 
@@ -86,6 +92,9 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
     roomsProcessed: 0,
     datesUpdated: 0,
     bookingsSynced: 0,
+    closedDays: 0,
+    bookingDays: 0,
+    openDays: 0,
     errors: [],
   }
 
@@ -141,11 +150,14 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
         }
         periods = periods ?? []
 
-        // Lodgify source of truth for open/closed:
-        // - bookings → unavailable (0), blockReason=booking (calendar can show guest name)
+        // Lodgify source of truth for open/closed (future closes included):
         // - closed_period ("Closed by you") → unavailable (0), blockReason=closed
+        // - bookings → unavailable (0), blockReason=booking
         // - available > 0 → open (1)
+        // Priority when periods overlap a day: booking > closed > open
         const dayAvail = new Map<string, { available: number; blockReason: string | null }>()
+        const dayRank = (reason: string | null) =>
+          reason === 'booking' ? 3 : reason === 'closed' ? 2 : 1
 
         for (const period of periods) {
           const startIso = period.start.slice(0, 10)
@@ -158,12 +170,14 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
 
             let availableCount = 0
             let blockReason: string | null = 'closed'
-            if (period.hasBookings) {
-              availableCount = 0
-              blockReason = 'booking'
-            } else if (period.hasClosedPeriod) {
+            // closed_period first — Lodgify sends { id } on manual closes even when
+            // bookings: [] is present; never mis-label those as "booking".
+            if (period.hasClosedPeriod) {
               availableCount = 0
               blockReason = 'closed'
+            } else if (period.hasBookings) {
+              availableCount = 0
+              blockReason = 'booking'
             } else if (period.available > 0) {
               availableCount = 1
               blockReason = null
@@ -173,11 +187,8 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
             }
 
             const prev = dayAvail.get(dateStr)
-            // Booking wins over closed/open so guest labels stay attached
-            if (!prev || prev.blockReason !== 'booking') {
+            if (!prev || dayRank(blockReason) >= dayRank(prev.blockReason)) {
               dayAvail.set(dateStr, { available: availableCount, blockReason })
-            } else if (blockReason === 'booking') {
-              dayAvail.set(dateStr, { available: 0, blockReason: 'booking' })
             }
           }
         }
@@ -195,6 +206,9 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
             },
           })
           result.datesUpdated += 1
+          if (day.available > 0) result.openDays = (result.openDays ?? 0) + 1
+          else if (day.blockReason === 'booking') result.bookingDays = (result.bookingDays ?? 0) + 1
+          else result.closedDays = (result.closedDays ?? 0) + 1
         }
 
         // Still sync nightly rates for pricing (does not reopen closed days)
@@ -231,6 +245,8 @@ export async function syncAvailabilityFromLodgify(): Promise<SyncResult> {
     result.message = 'Availability sync failed'
   } else if (result.errors.length > 0) {
     result.message = 'Availability sync completed with some errors'
+  } else {
+    result.message = `Availability sync completed (closed=${result.closedDays ?? 0}, booked=${result.bookingDays ?? 0}, open=${result.openDays ?? 0})`
   }
 
   return result
@@ -644,6 +660,21 @@ type AvailPeriod = {
   hasClosedPeriod: boolean
 }
 
+/** Lodgify closed_period: null | { id: number } | id number/string */
+function isLodgifyClosedPeriodFlag(closed: unknown): boolean {
+  if (closed == null || closed === false || closed === 0 || closed === '0' || closed === '') {
+    return false
+  }
+  if (typeof closed === 'object') {
+    const keys = Object.keys(closed as object)
+    if (keys.length === 0) return false
+    const id = (closed as Record<string, unknown>).id
+    if (id != null && id !== '' && id !== 0 && id !== '0') return true
+    return true
+  }
+  return true
+}
+
 function parseAvailabilityPeriods(raw: unknown): Map<number, AvailPeriod[]> {
   const map = new Map<number, AvailPeriod[]>()
 
@@ -667,12 +698,7 @@ function parseAvailabilityPeriods(raw: unknown): Map<number, AvailPeriod[]> {
     const bookings = p.bookings ?? p.booking_ids ?? p.bookingIds
     const hasBookings = Array.isArray(bookings) && bookings.length > 0
     const closed = p.closed_period ?? p.closed_period_id ?? p.closedPeriodId
-    const hasClosedPeriod =
-      closed != null &&
-      closed !== false &&
-      closed !== 0 &&
-      closed !== '0' &&
-      !(typeof closed === 'object' && closed !== null && Object.keys(closed as object).length === 0)
+    const hasClosedPeriod = isLodgifyClosedPeriodFlag(closed)
     return {
       start,
       end,

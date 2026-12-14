@@ -137,14 +137,15 @@ export async function getAvailabilityCalendar(req: Request, res: Response, next:
       const syncedAsBooking = manual?.blockReason === 'booking'
 
       // Lodgify availability is source of truth (matches Lodgify calendar).
-      // Explicit closed must not be re-labeled Booked just because a Booking row overlaps.
+      // Real bookings (blockReason=booking or local Booking row) show guest names.
+      // Explicit closed_period stays Closed (no name) unless this night is a booking.
       let reason: 'open' | 'booked' | 'closed' = 'open'
       if (available > 0) {
         reason = 'open'
+      } else if (syncedAsBooking || guest) {
+        reason = 'booked'
       } else if (manual?.blockReason === 'closed') {
         reason = 'closed'
-      } else if (guest || syncedAsBooking) {
-        reason = 'booked'
       } else {
         reason = 'closed'
       }

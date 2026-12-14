@@ -96,6 +96,7 @@ input:focus-visible {
 .drawer-scroll::-webkit-scrollbar {
   width: 6px;
 }
+
 .drawer-scroll::-webkit-scrollbar-thumb {
   background: #c8a265;
   border-radius: 3px;

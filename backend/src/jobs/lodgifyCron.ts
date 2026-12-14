@@ -47,7 +47,7 @@ export function startLodgifyCron(): void {
       const ok = result.availability.ok && result.bookings.ok
       if (ok) {
         console.log(
-          `[Lodgify cron] success — availability dates=${result.availability.datesUpdated}, bookings=${result.bookings.bookingsSynced}`,
+          `[Lodgify cron] success — availability dates=${result.availability.datesUpdated} closed=${result.availability.closedDays ?? 0} booked=${result.availability.bookingDays ?? 0}, bookings=${result.bookings.bookingsSynced}`,
         )
       } else {
         console.error('[Lodgify cron] completed with errors', {

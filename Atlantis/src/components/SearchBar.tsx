@@ -39,6 +39,7 @@ export default function SearchBar() {
   const [guestsOpen, setGuestsOpen] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  const [showDates, setShowDates] = useState(false)
   const [selecting, setSelecting] = useState<'in' | 'out'>('in')
   const [blockedDates, setBlockedDates] = useState<string[]>(DEFAULT_BLOCKED_DATES)
   const [bookedDates, setBookedDates] = useState<string[]>([])
@@ -166,6 +167,23 @@ export default function SearchBar() {
     </div>
   )
 
+  const openDatePicker = (mode: 'in' | 'out') => {
+    if (!showDates) {
+      const currentToday = startOfDay(new Date())
+      const nextDay = new Date(
+        currentToday.getFullYear(),
+        currentToday.getMonth(),
+        currentToday.getDate() + 1,
+      )
+      setShowDates(true)
+      setDates(currentToday, nextDay)
+    }
+    setCalendarOpen(true)
+    setGuestsOpen(false)
+    setPromoOpen(false)
+    setSelecting(mode)
+  }
+
   const cellActive = 'bg-cream ring-2 ring-inset ring-sand'
   const cellIdle = 'hover:bg-cream/80'
 
@@ -256,44 +274,40 @@ export default function SearchBar() {
             </div>
 
             <div className="relative sm:col-span-2 lg:col-span-2">
-              <div className="grid grid-cols-2 divide-x divide-border">
+              <div className="grid h-full grid-cols-2 divide-x divide-border">
                 <button
                   type="button"
-                  onClick={() => {
-                    setCalendarOpen(true)
-                    setGuestsOpen(false)
-                    setPromoOpen(false)
-                    setSelecting('in')
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition ${calendarOpen && selecting === 'in' ? cellActive : cellIdle
+                  onClick={() => openDatePicker('in')}
+                  className={`flex h-full w-full items-center gap-3 rounded-l-lg px-4 py-3 text-left transition ${calendarOpen && selecting === 'in'
+                    ? cellActive
+                    : ' hover:bg-cream'
                     }`}
                 >
                   <CalendarIcon size={18} className="shrink-0 text-taupe" strokeWidth={1.5} />
                   <div className="min-w-0">
-                    <div className="type-label">Check-in</div>
-                    <div className="text-sm font-medium leading-snug tracking-tight text-navy">
-                      {formatDisplayDate(state.checkIn)}
-                    </div>
+                    <div className={`type-label ${showDates ? '' : '!text-base'}`}>Check-in</div>                    {showDates && (
+                      <div className="text-sm font-medium leading-snug tracking-tight text-[#2c2a26]">
+                        {formatDisplayDate(state.checkIn)}
+                      </div>
+                    )}
                   </div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setCalendarOpen(true)
-                    setGuestsOpen(false)
-                    setPromoOpen(false)
-                    setSelecting(state.checkIn ? 'out' : 'in')
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition ${calendarOpen && selecting === 'out' ? cellActive : cellIdle
+                  onClick={() => openDatePicker('out')}
+                  className={`flex h-full w-full items-center gap-3 rounded-r-lg px-4 py-3 text-left transition ${calendarOpen && selecting === 'out'
+                    ? cellActive
+                    : ' px-2.5 hover:bg-cream'
                     }`}
                 >
                   <CalendarIcon size={18} className="shrink-0 text-taupe" strokeWidth={1.5} />
                   <div className="min-w-0">
-                    <div className="type-label">Check-out</div>
-                    <div className="text-sm font-medium leading-snug tracking-tight text-navy">
-                      {formatDisplayDate(state.checkOut)}
-                    </div>
+                    <div className={`type-label ${showDates ? '' : '!text-base'}`}>Check-out</div>                    {showDates && (
+                      <div className="text-sm font-medium leading-snug tracking-tight text-[#2c2a26]">
+                        {formatDisplayDate(state.checkOut)}
+                      </div>
+                    )}
                   </div>
                 </button>
               </div>
