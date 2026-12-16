@@ -3,7 +3,7 @@ import type { RoomCategory, SubRoom } from '../types'
 export const VILLA_DISPLAY_NAME = 'Limiria Villa Zanzibar'
 
 /** Sharp hero banner — daytime villa exterior (HD variants in /villa/). */
-export const VILLA_HERO_IMAGE = '/villa/villa-banner-hd.jpg'
+export const VILLA_HERO_IMAGE = '/villa/villa-hero-new.jpg'
 export const VILLA_HERO_IMAGE_2X = '/villa/villa-banner-2x.jpg'
 export const VILLA_HERO_IMAGE_FALLBACK = '/villa/villa-banner.png'
 

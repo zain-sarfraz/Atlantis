@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import {
   BedDouble,
+  Car,
   Check,
   Maximize2,
   Waves,
@@ -8,7 +9,6 @@ import {
   Wifi,
   Droplets,
   UtensilsCrossed,
-  Sparkles,
 } from 'lucide-react'
 import { useBooking } from '../context/BookingContext'
 import SearchBar from '../components/SearchBar'
@@ -18,55 +18,50 @@ import ZoomableImage from '../components/ZoomableImage'
 import type { LightboxImage } from '../components/ImageLightbox'
 import {
   pickVillaRoom,
-  VILLA_DESCRIPTION,
   VILLA_DISPLAY_NAME,
   VILLA_HERO_IMAGE,
-  VILLA_HERO_IMAGE_2X,
-  VILLA_HERO_IMAGE_FALLBACK,
 } from '../utils/villa'
 
 const amenityIcons = [
   { icon: Droplets, label: 'Private Pool' },
-  { icon: Wifi, label: 'High-Speed Wi-Fi' },
-  { icon: UtensilsCrossed, label: 'Fully Equipped Kitchen' },
-  { icon: Sparkles, label: 'Daily Housekeeping' },
+  { icon: Wifi, label: 'Free WiFi' },
+  { icon: UtensilsCrossed, label: 'Equipped Kitchen' },
+  { icon: Car, label: 'Van with Driver' },
 ] as const
 
 const defaultAmenities = [
-  'Walk-in rain shower',
-  'Minibar with complimentary soft drinks',
-  'Private balcony',
-  'High-speed Wi-Fi',
-  '55" smart television',
-  'Nespresso coffee machine',
-  'Luxury bath amenities',
-  'In-room safe',
-  'USB charging outlets',
-  'Blackout curtains',
+  'Private Outdoor Pool',
+  'Private Master Quarters',
+  'Air-conditioned luxury bedrooms',
+  'Plush beds & artisanal woodwork',
+  'Tropical Living Spaces',
+  'Equipped Kitchen — Fully Stocked for Your Stay',
+  'Free WiFi — High-Speed Internet Access',
+  'Van with Driver — Convenient Local Transit Support',
 ]
 
 const defaultHighlights = [
-  'Unlimited Aquaventure Waterpark access',
-  'Complimentary fitness centre access',
-  'Kids Club privileges',
-  'Beach & pool towels',
-  'Daily housekeeping',
+  '230 m² Total Estate Area',
+  '6 Sleeping Spots',
+  '1 Private Pool',
+  'Free Van with Driver',
+  'Ocean Access — Just steps away',
 ]
 
 const introGallery: LightboxImage[] = [
   {
-    src: '/villa/villa-poolside.jpg',
-    fullSrc: '/villa/lightbox-poolside.jpg',
-    alt: 'Villa pool deck and lounge',
+    src: '/villa/villa-pool-pavilion.jpg',
+    fullSrc: '/villa/villa-pool-pavilion.jpg',
+    alt: 'Villa pool deck and pavilion',
   },
   {
-    src: '/villa/villa-gate.png',
-    fullSrc: '/villa/lightbox-gate.jpg',
-    alt: 'Villa entrance gate',
+    src: '/villa/villa-inside-new.jpg',
+    fullSrc: '/villa/villa-inside-new.jpg',
+    alt: 'Villa living room interior',
   },
   {
-    src: '/villa/villa-bcom-2.jpg',
-    fullSrc: '/villa/lightbox-aerial.jpg',
+    src: '/villa/villa-aerial-new.jpg',
+    fullSrc: '/villa/villa-aerial-new.jpg',
     alt: 'Aerial view of the villa',
   },
 ]
@@ -98,10 +93,6 @@ export default function StayPage() {
       <section className="relative mt-4 min-h-[62vh] w-full overflow-hidden sm:min-h-[68vh]">
         <img
           src={VILLA_HERO_IMAGE}
-          srcSet={`${VILLA_HERO_IMAGE_FALLBACK} 1024w, ${VILLA_HERO_IMAGE} 1920w, ${VILLA_HERO_IMAGE_2X} 2560w`}
-          sizes="100vw"
-          width={1920}
-          height={1440}
           alt={VILLA_DISPLAY_NAME}
           className="absolute inset-0 h-full w-full object-cover object-center"
           loading="eager"
@@ -111,36 +102,36 @@ export default function StayPage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/50 via-black/25 to-transparent" />
 
         <div className="relative mx-auto flex min-h-[62vh] w-full max-w-[1400px] items-center justify-end px-6 py-16 sm:min-h-[68vh] sm:px-10 lg:px-14">
-          <div className="w-full max-w-xl rounded-2xl bg-black/30 p-6 text-right text-white shadow-[0_0_40px_20px_rgba(0,0,0,0.35)] sm:p-8">
+          <div className="w-full max-w-2xl rounded-2xl bg-black/30 p-6 text-right text-white shadow-[0_0_40px_20px_rgba(0,0,0,0.35)] sm:p-8">
             <h1 className="font-serif text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-5xl md:text-[3.5rem]">
               {VILLA_DISPLAY_NAME}
             </h1>
-            <p className="mt-4 font-serif text-lg font-medium italic leading-snug text-white/95 sm:text-xl">
-              Your private escape in Zanzibar
-            </p>
+            {/* <p className="mt-4 font-serif text-lg font-medium italic leading-snug text-white/95 sm:text-xl">
+              Welcome to the website of Limiria Villa, your oasis of tranquility and luxury in Zanzibar.
+            </p> */}
 
             <div className="mt-6 ml-auto h-px w-16 bg-sand" aria-hidden />
 
             <p className="type-eyebrow mt-6 text-sand">
-              Private Villa · Zanzibar
+              Private Villa · Nungwi, Zanzibar
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-end gap-x-6 gap-y-3 text-[0.8125rem] font-medium tracking-wide text-white sm:text-[0.875rem]">
-              <span className="flex items-center gap-2">
+            <div className="mt-8 flex flex-wrap items-center justify-end gap-x-5 gap-y-3 text-[0.8125rem] font-medium tracking-wide text-white sm:flex-nowrap sm:text-[0.875rem]">
+              <span className="flex items-center gap-2 whitespace-nowrap">
                 <BedDouble size={18} strokeWidth={1.5} />
-                {villa?.bedType ?? 'King'} Bed
+                Luxury Suites
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 whitespace-nowrap">
                 <Users size={18} strokeWidth={1.5} />
-                Sleeps {villa?.maxOccupancy ?? 2}
+                6 Sleeping Spots
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 whitespace-nowrap">
                 <Maximize2 size={18} strokeWidth={1.5} />
-                {villa?.sizeSqm ?? 42} sq m
+                230 m²
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 whitespace-nowrap">
                 <Waves size={18} strokeWidth={1.5} />
-                {villa?.view ?? 'Palm'} View
+                Ocean Access
               </span>
             </div>
 
@@ -155,18 +146,23 @@ export default function StayPage() {
         </div>
       </section>
 
-      {/* A Private Villa — text left, collage right (large + 2 stacked) */}
-      <section className="w-full bg-cream px-6 py-16 sm:px-10 lg:px-14 lg:py-20">
+      {/* A World Away — text left, collage right (large + 2 stacked) */}
+      <section id="discover" className="w-full bg-cream px-6 py-16 sm:px-10 lg:px-14 lg:py-20">
         <div className="mx-auto grid max-w-[1400px] items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
           <div>
             <p className="type-eyebrow text-2xl text-sand">
-              A Private Villa
+              A World Away
             </p>
             <h2 className="mt-2.5 font-serif text-[2rem] font-semibold tracking-[-0.02em] text-navy md:text-[2.5rem]">
-              {VILLA_DISPLAY_NAME}
+              Where Luxury Meets Island Serenity
             </h2>
             <p className="type-body mt-5 max-w-xl text-slate-600">
-              {villa?.description?.trim() || VILLA_DESCRIPTION}
+              Whether you want to venture into the crystal clear waters to snorkel among the
+              colorful coral reefs, or simply relax on your private terrace, Limiria Villa is the
+              perfect place to experience magical moments. This magnificent villa offers a luxurious
+              stay experience in the heart of the natural beauty of the island. With a convenient
+              location close to the crystal clear waters of the Indian Ocean, Limiria Villa embodies
+              tropical elegance.
             </p>
             <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
               {amenityIcons.map(({ icon: Icon, label }) => (
@@ -253,21 +249,19 @@ export default function StayPage() {
                         Amenities
                       </h4>
                       <ul className="space-y-3">
-                        {(villa.amenities.length > 0 ? villa.amenities : defaultAmenities).map(
-                          (a) => (
-                            <li
-                              key={a}
-                              className="flex gap-2.5 text-[0.875rem] font-medium leading-relaxed text-ink"
-                            >
-                              <Check
-                                size={16}
-                                className="mt-0.5 shrink-0 text-sand"
-                                strokeWidth={2}
-                              />
-                              {a}
-                            </li>
-                          ),
-                        )}
+                        {defaultAmenities.map((a) => (
+                          <li
+                            key={a}
+                            className="flex gap-2.5 text-[0.875rem] font-medium leading-relaxed text-ink"
+                          >
+                            <Check
+                              size={16}
+                              className="mt-0.5 shrink-0 text-sand"
+                              strokeWidth={2}
+                            />
+                            {a}
+                          </li>
+                        ))}
                       </ul>
                     </div>
                     <div>
@@ -275,7 +269,7 @@ export default function StayPage() {
                         Highlights
                       </h4>
                       <ul className="space-y-3">
-                        {(villa.perks.length > 0 ? villa.perks : defaultHighlights).map((p) => (
+                        {defaultHighlights.map((p) => (
                           <li
                             key={p}
                             className="flex gap-2.5 text-[0.875rem] font-medium leading-relaxed text-ink"
@@ -293,7 +287,15 @@ export default function StayPage() {
                   </div>
                 </div>
 
-                <BookingCard room={villa} rates={rates} />
+                <div className="flex flex-col gap-6">
+                  <ZoomableImage
+                    src="/villa/villa-details.jpg"
+                    alt="Outdoor lounge terrace at Limiria Villa Zanzibar"
+                    className="aspect-[3/4] w-full rounded-xl"
+                    loading="lazy"
+                  />
+                  <BookingCard room={villa} rates={rates} />
+                </div>
               </div>
             </div>
           )}
@@ -303,22 +305,23 @@ export default function StayPage() {
       <section className="w-full px-6 pb-16 sm:px-10 lg:px-14">
         <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-2xl">
           <img
-            src="/villa/villa-bcom-1.jpg"
-            alt="Zanzibar experience"
+            src="/villa/villa-relaxation.jpg"
+            alt="Limiria Villa Zanzibar aerial view"
             className="absolute inset-0 h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.42)_55%,rgba(0,0,0,0.2)_100%)]" />
           <div className="relative flex flex-col items-center px-6 py-16 text-center sm:px-10 sm:py-20">
             <p className="type-eyebrow  text-center text-sand-light">
-              <span className="text-sand-light">The Zanzibar Experience</span>
+              <span className="text-sand-light">Pure Relaxation</span>
             </p>
             <h2 className="mx-auto mt-3 max-w-3xl text-center font-serif text-[2rem] font-semibold tracking-[-0.02em] text-white sm:text-[2.5rem] md:text-[3rem]">
-              Slow days. Warm water. Golden sunsets.
+              Your Private Pool Paradise
             </h2>
             <p className="type-body mx-auto mt-4 max-w-xl text-center text-lg text-white/95">
-              Spend your days between the private pool, the pavilion, and quiet moments under the
-              palms — a private home rhythm, not a hotel schedule.
+              This magnificent villa comes with a swimming pool, creating a serene outdoor space
+              where visitors can cool off while soaking up the tropical Zanzibar sun. The
+              picturesque surroundings add to the relaxing ambiance of this relaxing oasis.
             </p>
             <button
               type="button"
@@ -327,7 +330,7 @@ export default function StayPage() {
               }
               className="type-cta mt-8 rounded border-2 border-white px-6 py-3 text-white transition hover:bg-white hover:text-navy"
             >
-              Explore Experiences
+              View Gallery
             </button>
           </div>
         </div>
@@ -348,7 +351,7 @@ export default function StayPage() {
             Ready to Escape?
           </h2>
           <p className="type-body mt-3 text-[1.0625rem] text-white/95">
-            Your private Zanzibar experience awaits.
+            Book your stay today — your unforgettable Zanzibar experience is just a click away.
           </p>
           <button
             type="button"
